@@ -15,15 +15,46 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       home: Scaffold(
         appBar: AppBar(
-          title: const Text('My finance analitics'),
-          backgroundColor: Colors.lightGreen,
-        ),
+          centerTitle: true,
+          title: const Text(
+          'MY FINANCE ANALITICS',
+           style: TextStyle(
+            color: Color.fromARGB(255, 10, 94, 13),
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+    ),
+  ),
+  backgroundColor: Colors.lightGreen,
+),
         body: Center(
+           child: Container(
+
+    
+            width: 500,
+            height: 600,
+
+            decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(20),
+              ),
+              
+              
+
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               const Text(
                 'Trenutni balans: ',
+                style: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.lightGreen,
+                ),
+              ),
+
+              const SizedBox(height: 20),
+                 const Text(
+                '100000',
                 style: TextStyle(
                   fontSize: 30,
                   fontWeight: FontWeight.bold,
@@ -38,12 +69,17 @@ class MyApp extends StatelessWidget {
                 children: [
                   ElevatedButton(
                     onPressed: () {
-                      print('Prvo dugme');
+                      print('Uplati novac');
                     },
                     child: const Text('Uplati novac'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor:const Color.fromARGB(255, 10, 94, 13),
                       foregroundColor:Colors.white,
+                      minimumSize: const Size(170,80),
+                      side: const BorderSide(
+                        color:Colors.white,
+                        width:3,
+                        ),
                       shape:RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
                     ),
@@ -55,22 +91,58 @@ class MyApp extends StatelessWidget {
 
                   ElevatedButton(
                     onPressed: () {
-                      print('Drugo dugme');
+                      print('Podigni novac');
                     },
                     child: const Text('Podigni novac'),
                       style: ElevatedButton.styleFrom(
-                      backgroundColor:const Color.fromARGB(255, 100, 13, 7),
-                      foregroundColor:const Color.fromARGB(255, 255, 255, 255),
+                      backgroundColor:Colors.white,
+                      foregroundColor:const Color.fromARGB(255, 10, 94, 13),
+                      minimumSize: const Size(170,80),
+                      side: const BorderSide(
+                        color:const Color.fromARGB(255, 10, 94, 13),
+                        width:3,
+                        ),
                       shape:RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
+                    ),  
+                      ),
                     ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
+        bottomNavigationBar: BottomNavigationBar(
+  type: BottomNavigationBarType.fixed,
+  currentIndex:2,
+  selectedItemColor: Colors.lightGreen,
+  unselectedItemColor: Colors.grey,
+  
+  items: const [
+    BottomNavigationBarItem(
+      icon: Icon(Icons.search),
+      label: 'Pretraga',
+    ),
+    BottomNavigationBarItem(
+      icon: Icon(Icons.favorite),
+      label: 'Omiljeno',
+    ),
+    BottomNavigationBarItem(
+      icon: Icon(Icons.home),
+      label: 'Početna',
+      
+    ),
+    BottomNavigationBarItem(
+      icon: Icon(Icons.person),
+      label: 'Profil',
+    ),
+     BottomNavigationBarItem(
+      icon: Icon(Icons.person),
+      label: 'Profil',
+    ),
+  ],
+),
       ),
     );
   }
