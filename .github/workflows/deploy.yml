@@ -30,15 +30,19 @@ jobs:
           channel: stable
 
       - name: Install dependencies
-        run: flutter pub get
+        run: |
+          cd my_finance_analitics
+          flutter pub get
 
       - name: Build Flutter Web
-        run: flutter build web --release --base-href "/Maturski/"
+        run: |
+          cd my_finance_analitics
+          flutter build web --release --base-href "/Maturski/"
 
       - name: Upload build
         uses: actions/upload-pages-artifact@v3
         with:
-          path: build/web
+          path: my_finance_analitics/build/web
 
   deploy:
     needs: build
