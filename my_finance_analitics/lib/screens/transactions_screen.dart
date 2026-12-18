@@ -62,6 +62,223 @@ Future<void> osvjeziTransakcije() async {
     }
   }
 
+Future<void> obrisiTransakciju(Map<String, dynamic> t) async {
+  final potvrda = await showDialog<bool>(
+    context: context,
+    barrierDismissible: true,
+    builder: (dialogContext) {
+      return Dialog(
+        backgroundColor: Colors.white,
+        elevation: 12,
+        insetPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 24,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(26),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: 420,
+          ),
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(28),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 82,
+                    height: 82,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFEEEE),
+                      borderRadius: BorderRadius.circular(25),
+                    ),
+                    child: const Icon(
+                      Icons.delete_rounded,
+                      color: Color(0xFFE53935),
+                      size: 39,
+                    ),
+                  ),
+
+                  const SizedBox(height: 22),
+
+                  const Text(
+                    'Obrisati transakciju?',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Color.fromARGB(255, 10, 94, 13),
+                    ),
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  const Text(
+                    'Da li si siguran da želiš obrisati ovu transakciju?',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 15,
+                      height: 1.5,
+                      color: Colors.black54,
+                    ),
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  const Text(
+                    'Ovu radnju nije moguće poništiti.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Colors.redAccent,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+
+                  const SizedBox(height: 28),
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: () {
+                            Navigator.pop(dialogContext, false);
+                          },
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor:
+                                const Color.fromARGB(255, 10, 94, 13),
+                            side: const BorderSide(
+                              color: Color(0xFFDCE8D9),
+                            ),
+                            minimumSize: const Size(0, 50),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          child: const Text(
+                            'Odustani',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(width: 12),
+
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () {
+                            Navigator.pop(dialogContext, true);
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFFE53935),
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            minimumSize: const Size(0, 50),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          child: const Text(
+                            'Obriši',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+
+  if (potvrda != true) return;
+
+  final user = supabase.auth.currentUser;
+  if (user == null) return;
+
+  try {
+    final obrisani = await supabase
+        .from('transakcije')
+        .delete()
+        .eq('id', t['id'])
+        .eq('user_id', user.id)
+        .select();
+
+    if (!mounted) return;
+
+    if (obrisani.isNotEmpty) {
+      setState(() {
+        transakcije.removeWhere(
+          (element) => element['id'] == t['id'],
+        );
+      });
+
+     ScaffoldMessenger.of(context)
+  ..hideCurrentSnackBar()
+  ..showSnackBar(
+    SnackBar(
+      content: const Row(
+        children: [
+          Icon(
+            Icons.check_circle_rounded,
+            color: Colors.white,
+            size: 25,
+          ),
+          SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Transakcija je uspješno obrisana!',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+      backgroundColor: const Color.fromARGB(255, 10, 94, 13),
+      behavior: SnackBarBehavior.floating,
+      elevation: 5,
+      duration: const Duration(seconds: 3),
+      margin: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 18,
+        vertical: 16,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+    ),
+  );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Transakcija nije obrisana.'),
+        ),
+      );
+    }
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Greška pri brisanju: $e'),
+      ),
+    );
+  }
+}
+
   String formatDatum(String datum) {
     final d = DateTime.parse(datum).toLocal();
 
@@ -169,7 +386,24 @@ const SizedBox(width: 8),
                           ),
                         ),
                       ),
+                                const SizedBox(width: 4),
+
+          IconButton(
+            onPressed: () => obrisiTransakciju(t),
+            icon: const Icon(
+              Icons.delete_outline,
+              color: Colors.redAccent,
+              size: 22,
+            ),
+            tooltip: 'Obriši transakciju',
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(
+              minWidth: 32,
+              minHeight: 32,
+            ),
+          ),
                     ],
+                    
                   ),
 
                 if (komentar.trim().isNotEmpty) ...[
