@@ -71,86 +71,303 @@ class _AuthScreenState extends State<AuthScreen> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('MY FINANCE ANALITICS'),
-        centerTitle: true,
-        backgroundColor: Colors.lightGreen,
+
+@override
+Widget build(BuildContext context) {
+  return Scaffold(
+    backgroundColor: const Color(0xFFF1F8F0),
+    body: SafeArea(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final sirina = constraints.maxWidth;
+          final uskiEkran = sirina < 600;
+          final formaSirina =
+              sirina < 480 ? sirina : 420.0;
+
+          return SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight,
+              ),
+              child: Center(
+                child: SizedBox(
+                  width: formaSirina,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: uskiEkran ? 8 : 20,
+                      vertical: 25,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // LOGO
+                        Container(
+                          width: 85,
+                          height: 85,
+                          decoration: BoxDecoration(
+                            color: const Color.fromARGB(
+                                255, 10, 94, 13),
+                            borderRadius:
+                                BorderRadius.circular(25),
+                          ),
+                          child: const Icon(
+                            Icons.account_balance_wallet,
+                            color: Colors.white,
+                            size: 45,
+                          ),
+                        ),
+
+                        const SizedBox(height: 18),
+
+                        const Text(
+                          'MY FINANCE ANALITICS',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: Color.fromARGB(
+                                255, 10, 94, 13),
+                            letterSpacing: 1,
+                          ),
+                        ),
+
+                        const SizedBox(height: 8),
+
+                        Text(
+                          'Upravljaj svojim finansijama na jednom mjestu',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: uskiEkran ? 13 : 15,
+                            color: Colors.grey[700],
+                          ),
+                        ),
+
+                        const SizedBox(height: 30),
+
+                        // LOGIN KARTICA
+                        Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.all(
+                              uskiEkran ? 22 : 30),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius:
+                                BorderRadius.circular(22),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black
+                                    .withValues(alpha: 0.08),
+                                blurRadius: 20,
+                                offset: const Offset(0, 8),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                registracija
+                                    ? 'Kreiraj račun'
+                                    : 'Dobro došao!',
+                                style: const TextStyle(
+                                  fontSize: 27,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color.fromARGB(
+                                      255, 10, 94, 13),
+                                ),
+                              ),
+
+                              const SizedBox(height: 8),
+
+                              Text(
+                                registracija
+                                    ? 'Registruj se i počni pratiti svoje finansije.'
+                                    : 'Prijavi se na svoj račun.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: Colors.grey[600],
+                                  fontSize: 14,
+                                ),
+                              ),
+
+                              const SizedBox(height: 28),
+
+                              // EMAIL
+                              TextField(
+                                controller: emailController,
+                                keyboardType:
+                                    TextInputType.emailAddress,
+                                decoration: InputDecoration(
+                                  labelText: 'Email',
+                                  labelStyle: TextStyle(
+                                    color: Color.fromARGB(255, 10, 94, 13),
+                                  ),
+                                  prefixIcon: const Icon(
+                                    Icons.email_outlined,
+                                    color: Color.fromARGB(
+                                        255, 10, 94, 13),
+                                  ),
+                                  filled: true,
+                                  fillColor:
+                                      const Color(0xFFF7FAF6),
+                                  border: OutlineInputBorder(
+                                    borderRadius:
+                                        BorderRadius.circular(12),
+                                  ),
+                                  enabledBorder:
+                                      OutlineInputBorder(
+                                    borderRadius:
+                                        BorderRadius.circular(12),
+                                    borderSide: BorderSide(
+                                      color: Colors.grey.shade300,
+                                    ),
+                                  ),
+                                  focusedBorder:
+                                      OutlineInputBorder(
+                                    borderRadius:
+                                        BorderRadius.circular(12),
+                                    borderSide: const BorderSide(
+                                      color: Color.fromARGB(
+                                          255, 10, 94, 13),
+                                      width: 2,
+                                    ),
+                                  ),
+                                ),
+                              ),
+
+                              const SizedBox(height: 18),
+
+                              // LOZINKA
+                              TextField(
+                                controller: passwordController,
+                                obscureText: true,
+                                decoration: InputDecoration(
+                                  labelStyle: TextStyle(
+                                    color: Color.fromARGB(255, 10, 94, 13),
+                                  ),
+                                  labelText: 'Lozinka',
+                                  prefixIcon: const Icon(
+                                    Icons.lock_outline,
+                                    color: Color.fromARGB(
+                                        255, 10, 94, 13),
+                                  ),
+                                  filled: true,
+                                  fillColor:
+                                      const Color(0xFFF7FAF6),
+                                  border: OutlineInputBorder(
+                                    borderRadius:
+                                        BorderRadius.circular(12),
+                                  ),
+                                  enabledBorder:
+                                      OutlineInputBorder(
+                                    borderRadius:
+                                        BorderRadius.circular(12),
+                                    borderSide: BorderSide(
+                                      color: Colors.grey.shade300,
+                                    ),
+                                  ),
+                                  focusedBorder:
+                                      OutlineInputBorder(
+                                    borderRadius:
+                                        BorderRadius.circular(12),
+                                    borderSide: const BorderSide(
+                                      color: Color.fromARGB(
+                                          255, 10, 94, 13),
+                                      width: 2,
+                                    ),
+                                  ),
+                                ),
+                              ),
+
+                              const SizedBox(height: 28),
+
+                              // DUGME
+                              SizedBox(
+                                width: double.infinity,
+                                height: 55,
+                                child: ElevatedButton(
+                                  onPressed:
+                                      ucitavanje ? null : prijava,
+                                  style:
+                                      ElevatedButton.styleFrom(
+                                    backgroundColor:
+                                        const Color.fromARGB(
+                                            255, 10, 94, 13),
+                                    foregroundColor: Colors.white,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius:
+                                          BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  child: ucitavanje
+                                      ? const SizedBox(
+                                          height: 23,
+                                          width: 23,
+                                          child:
+                                              CircularProgressIndicator(
+                                            color: Colors.white,
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : Text(
+                                          registracija
+                                              ? 'Registruj se'
+                                              : 'Prijavi se',
+                                          style: const TextStyle(
+                                            fontSize: 17,
+                                            fontWeight:
+                                                FontWeight.bold,
+                                          ),
+                                        ),
+                                ),
+                              ),
+
+                              const SizedBox(height: 18),
+
+                              // PROMJENA PRIJAVA / REGISTRACIJA
+                              TextButton(
+                                onPressed: () {
+                                  setState(() {
+                                    registracija = !registracija;
+                                  });
+                                },
+                                child: Text(
+                                  registracija
+                                      ? 'Već imaš račun? Prijavi se'
+                                      : 'Nemaš račun? Registruj se',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: Color.fromARGB(
+                                        255, 10, 94, 13),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        const SizedBox(height: 25),
+
+                        Text(
+                          'MY FINANCE ANALITICS © 2026',
+                          style: TextStyle(
+                            color: Colors.grey[600],
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
       ),
-      body: Center(
-        child: Container(
-          width: 400,
-          padding: const EdgeInsets.all(25),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                registracija ? 'Registracija' : 'Prijava',
-                style: const TextStyle(
-                  fontSize: 30,
-                  fontWeight: FontWeight.bold,
-                  color: Color.fromARGB(255, 10, 94, 13),
-                ),
-              ),
-
-              const SizedBox(height: 25),
-
-              TextField(
-                controller: emailController,
-                decoration: const InputDecoration(
-                  labelText: 'Email',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-
-              const SizedBox(height: 15),
-
-              TextField(
-                controller: passwordController,
-                obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Lozinka',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-
-              const SizedBox(height: 25),
-
-              ElevatedButton(
-                onPressed: ucitavanje ? null : prijava,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                      const Color.fromARGB(255, 10, 94, 13),
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size(200, 55),
-                ),
-                child: Text(
-                  ucitavanje
-                      ? 'Sačekaj...'
-                      : registracija
-                          ? 'Registruj se'
-                          : 'Prijavi se',
-                ),
-              ),
-
-              TextButton(
-                onPressed: () {
-                  setState(() {
-                    registracija = !registracija;
-                  });
-                },
-                child: Text(
-                  registracija
-                      ? 'Već imaš račun? Prijavi se'
-                      : 'Nemaš račun? Registruj se',
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+    ),
+  );
 }
+}
+
