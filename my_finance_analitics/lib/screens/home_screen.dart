@@ -33,6 +33,7 @@ final TextEditingController ostaloController =
     TextEditingController();
 final TextEditingController komentarUplateController =
     TextEditingController();
+    
 
 String odabranaKategorija = 'Hrana i piće';
 
@@ -110,187 +111,350 @@ Future<void> sacuvajTransakciju(
 
 
 
+
 Future<void> uplatiNovac() async {
   iznosController.clear();
   komentarUplateController.clear();
+  ostaloController.clear();
+
+  String odabranaKategorija = 'Plata';
+  String? greska;
 
   await showDialog(
     context: context,
     builder: (dialogContext) {
-      return Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 24,
-        ),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: Container(
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(28),
+      return StatefulBuilder(
+        builder: (context, setDialogState) {
+          final kategorije = [
+            {'naziv': 'Plata', 'ikona': Icons.work},
+            {'naziv': 'Džeparac', 'ikona': Icons.wallet},
+            {'naziv': 'Poklon', 'ikona': Icons.card_giftcard},
+            {'naziv': 'Honorar', 'ikona': Icons.payments},
+            {'naziv': 'Prodaja', 'ikona': Icons.sell},
+            {'naziv': 'Povrat novca', 'ikona': Icons.replay},
+            {'naziv': 'Ostalo', 'ikona': Icons.more_horiz},
+          ];
+
+          return Dialog(
+            backgroundColor: Colors.transparent,
+            insetPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 24,
             ),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Container(
+                padding: const EdgeInsets.all(22),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(28),
+                ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Expanded(
-                        child: Text(
-                          'Nova uplata',
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: Color.fromARGB(255, 10, 94, 13),
+                      Row(
+                        children: [
+                          const Expanded(
+                            child: Text(
+                              'Nova uplata',
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: Color.fromARGB(255, 10, 94, 13),
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () {
+                              Navigator.pop(dialogContext);
+                            },
+                            icon: const Icon(Icons.close),
+                          ),
+                        ],
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      const Text(
+                        'IZNOS UPLATE',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.grey,
+                          letterSpacing: 1,
+                        ),
+                      ),
+
+                      const SizedBox(height: 10),
+
+                      TextField(
+                        controller: iznosController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        style: const TextStyle(
+                          fontSize: 25,
+                          fontWeight: FontWeight.bold,
+                          color: Color.fromARGB(255, 10, 94, 13),
+                        ),
+                        decoration: InputDecoration(
+                          hintText: '0.00',
+                          suffixText: 'KM',
+                          filled: true,
+                          fillColor: const Color(0xFFF3F7F3),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide.none,
                           ),
                         ),
                       ),
-                      IconButton(
-                        onPressed: () {
-                          Navigator.pop(dialogContext);
-                        },
-                        icon: const Icon(Icons.close),
-                      ),
-                    ],
-                  ),
 
-                  const SizedBox(height: 20),
+                      const SizedBox(height: 25),
 
-                  const Text(
-                    'IZNOS UPLATE',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.grey,
-                      letterSpacing: 1,
-                    ),
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  TextField(
-                    controller: iznosController,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    style: const TextStyle(
-                      fontSize: 25,
-                      fontWeight: FontWeight.bold,
-                      color: Color.fromARGB(255, 10, 94, 13),
-                    ),
-                    decoration: InputDecoration(
-                      hintText: '0.00',
-                      suffixText: 'KM',
-                      filled: true,
-                      fillColor: const Color(0xFFF3F7F3),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 25),
-
-                  const Text(
-                    'Komentar',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  TextField(
-                    controller: komentarUplateController,
-                    maxLines: 3,
-                    decoration: InputDecoration(
-                      hintText: 'Npr. Plata, poklon...',
-                      filled: true,
-                      fillColor: const Color(0xFFF3F7F3),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 25),
-
-                  SizedBox(
-                    width: double.infinity,
-                    height: 55,
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        final iznos = double.tryParse(
-                          iznosController.text.replaceAll(',', '.'),
-                        );
-
-                        if (iznos == null || iznos <= 0) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Unesi ispravan iznos!'),
-                            ),
-                          );
-                          return;
-                        }
-
-                        try {
-                          await sacuvajTransakciju(
-                            'uplata',
-                            iznos,
-                            komentar:
-                                komentarUplateController.text.trim(),
-                          );
-
-                          if (!mounted) return;
-
-                          iznosController.clear();
-                          komentarUplateController.clear();
-
-                          Navigator.pop(dialogContext);
-                        } catch (e) {
-                          if (!mounted) return;
-
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('Greška: $e'),
-                            ),
-                          );
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            const Color.fromARGB(255, 10, 94, 13),
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                      child: const Text(
-                        'Potvrdi uplatu',
+                      const Text(
+                        'Odakle dolazi novac?',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                    ),
+
+                      const SizedBox(height: 15),
+
+                      GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: kategorije.length,
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          crossAxisSpacing: 10,
+                          mainAxisSpacing: 10,
+                          mainAxisExtent: 90,
+                        ),
+                        itemBuilder: (context, index) {
+                          final kategorija = kategorije[index];
+                          final naziv = kategorija['naziv'] as String;
+                          final ikona = kategorija['ikona'] as IconData;
+                          final odabrana = odabranaKategorija == naziv;
+
+                          return GestureDetector(
+                            onTap: () {
+                              setDialogState(() {
+                                odabranaKategorija = naziv;
+                                greska = null;
+                              });
+                            },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              decoration: BoxDecoration(
+                                color: odabrana
+                                    ? const Color.fromARGB(255, 10, 94, 13)
+                                    : const Color(0xFFF3F7F3),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: odabrana
+                                      ? const Color.fromARGB(255, 10, 94, 13)
+                                      : Colors.transparent,
+                                  width: 2,
+                                ),
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    ikona,
+                                    size: 25,
+                                    color: odabrana
+                                        ? Colors.white
+                                        : const Color.fromARGB(255, 10, 94, 13),
+                                  ),
+                                  const SizedBox(height: 5),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 3,
+                                    ),
+                                    child: Text(
+                                      naziv,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: odabrana
+                                            ? Colors.white
+                                            : Colors.black87,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+
+                      if (odabranaKategorija == 'Ostalo') ...[
+                        const SizedBox(height: 18),
+                        TextField(
+                          controller: ostaloController,
+                          decoration: InputDecoration(
+                            hintText: 'Unesi naziv kategorije...',
+                            labelText: 'Naziv kategorije',
+                            filled: true,
+                            fillColor: const Color(0xFFF3F7F3),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
+                        ),
+                      ],
+
+                      const SizedBox(height: 20),
+
+                      const Text(
+                        'Komentar',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+
+                      const SizedBox(height: 10),
+
+                      TextField(
+                        controller: komentarUplateController,
+                        maxLines: 3,
+                        decoration: InputDecoration(
+                          hintText: 'Dodaj napomenu o uplati...',
+                          filled: true,
+                          fillColor: const Color(0xFFF3F7F3),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                      ),
+
+                      if (greska != null) ...[
+                        const SizedBox(height: 15),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: Colors.red.shade50,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.red.shade300,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.error_outline,
+                                color: Colors.red.shade700,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  greska!,
+                                  style: TextStyle(
+                                    color: Colors.red.shade700,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+
+                      const SizedBox(height: 25),
+
+                      SizedBox(
+                        width: double.infinity,
+                        height: 55,
+                        child: ElevatedButton(
+                          onPressed: () async {
+                            final iznos = double.tryParse(
+                              iznosController.text.replaceAll(',', '.'),
+                            );
+
+                            if (iznos == null || iznos <= 0) {
+                              setDialogState(() {
+                                greska =
+                                    'Neispravan unos! Unesi ispravan iznos.';
+                              });
+                              return;
+                            }
+
+                            final kategorija =
+                                odabranaKategorija == 'Ostalo'
+                                    ? ostaloController.text.trim()
+                                    : odabranaKategorija;
+
+                            if (kategorija.isEmpty) {
+                              setDialogState(() {
+                                greska =
+                                    'Moraš unijeti naziv kategorije!';
+                              });
+                              return;
+                            }
+
+                            try {
+                              await sacuvajTransakciju(
+                                'uplata',
+                                iznos,
+                                kategorija: kategorija,
+                                komentar:
+                                    komentarUplateController.text.trim(),
+                              );
+
+                              if (!mounted) return;
+
+                              iznosController.clear();
+                              komentarUplateController.clear();
+                              ostaloController.clear();
+
+                              Navigator.pop(dialogContext);
+                            } catch (e) {
+                              setDialogState(() {
+                                greska = 'Greška prilikom uplate: $e';
+                              });
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor:
+                                const Color.fromARGB(255, 10, 94, 13),
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          child: const Text(
+                            'Potvrdi uplatu',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       );
     },
   );
 }
+
 
 
  
@@ -303,7 +467,7 @@ Future<void> podigniNovac() async {
   setState(() {
     odabranaKategorija = 'Hrana i piće';
   });
-
+  String? greska;
   await showDialog(
     context: context,
     builder: (context) {
@@ -525,7 +689,36 @@ Future<void> podigniNovac() async {
                         ),
                       ),
                     ),
-
+                      if (greska != null) ...[
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(14),
+                          margin: const EdgeInsets.only(bottom: 15),
+                          decoration: BoxDecoration(
+                            color: Colors.red.shade50,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.red.shade300),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.error_outline,
+                                color: Colors.red.shade700,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  greska!,
+                                  style: TextStyle(
+                                    color: Colors.red.shade700,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     const SizedBox(height: 25),
 
                     SizedBox(
@@ -537,32 +730,30 @@ Future<void> podigniNovac() async {
                             iznosController.text.replaceAll(',', '.'),
                           );
 
-                          if (iznos == null ||
-                              iznos <= 0 ||
-                              iznos > balans) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Unesi ispravan iznos! Nemaš dovoljno novca.',
-                                ),
-                              ),
-                            );
+                                          if (iznos == null || iznos <= 0) {
+                            setDialogState(() {
+                              greska = 'Neispravan unos! Unesi ispravan iznos.';
+                            });
                             return;
                           }
 
+                          if (iznos > balans) {
+                            setDialogState(() {
+                              greska = 'Nemaš dovoljno novca na računu!';
+                            });
+                            return;
+                          }
                           final razlog =
                               odabranaKategorija == 'Ostalo'
                                   ? ostaloController.text.trim()
                                   : odabranaKategorija;
 
-                          if (razlog.isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Unesi razlog isplate!'),
-                              ),
-                            );
-                            return;
-                          }
+                           if (razlog.isEmpty) {
+                              setDialogState(() {
+                                greska = 'Moraš unijeti razlog isplate!';
+                              });
+                              return;
+                            }
 
                           try {
                             await sacuvajTransakciju(
@@ -719,46 +910,7 @@ Future<void> podigniNovac() async {
             ),
           ),
         ),
-        bottomNavigationBar: BottomNavigationBar(
-            type: BottomNavigationBarType.fixed,
-            currentIndex:2,
-            selectedItemColor: Colors.lightGreen,
-            unselectedItemColor: Colors.grey,
-            onTap: (index) {
-              if (index == 0) {
-                Navigator.push(
-                    context,
-                  MaterialPageRoute(
-                      builder: (context) => const TransactionsScreen(),
-      ),
-    );
-  }
-},
-  
-  items: const [
-   BottomNavigationBarItem(
-  icon: Icon(Icons.receipt_long),
-  label: 'Transakcije',
-    ),
-    BottomNavigationBarItem(
-      icon: Icon(Icons.favorite),
-      label: 'Omiljeno',
-    ),
-    BottomNavigationBarItem(
-      icon: Icon(Icons.home),
-      label: 'Početna',
-      
-    ),
-    BottomNavigationBarItem(
-      icon: Icon(Icons.person),
-      label: 'Profil',
-    ),
-     BottomNavigationBarItem(
-      icon: Icon(Icons.person),
-      label: 'Profil',
-    ),
-  ],
-),
+
       ),
     );
   }

@@ -1,8 +1,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'main_screen.dart';
 
-import 'screens/home_screen.dart';
 import 'screens/auth_screen.dart';
 import 'screens/transactions_screen.dart';
 
@@ -31,9 +31,9 @@ class MyApp extends StatelessWidget {
               snapshot.data?.session ??
               Supabase.instance.client.auth.currentSession;
 
-          if (session != null) {
-            return const HomeScreen();
-          }
+        if (session != null) {
+  return const MainScreen();
+}
 
           return const AuthScreen();
         },

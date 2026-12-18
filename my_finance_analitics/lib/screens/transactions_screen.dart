@@ -6,11 +6,11 @@ class TransactionsScreen extends StatefulWidget {
   const TransactionsScreen({super.key});
 
   @override
-  State<TransactionsScreen> createState() =>
-      _TransactionsScreenState();
+  TransactionsScreenState createState() =>
+      TransactionsScreenState();
 }
 
-class _TransactionsScreenState
+class TransactionsScreenState
     extends State<TransactionsScreen> {
 
   final supabase = Supabase.instance.client;
@@ -23,7 +23,15 @@ class _TransactionsScreenState
     super.initState();
     ucitajTransakcije();
   }
+Future<void> osvjeziTransakcije() async {
+  if (!mounted) return;
 
+  setState(() {
+    ucitavanje = true;
+  });
+
+  await ucitajTransakcije();
+}
   Future<void> ucitajTransakcije() async {
     final user = supabase.auth.currentUser;
 
@@ -140,7 +148,7 @@ const SizedBox(width: 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                if (!uplata && kategorija.isNotEmpty)
+                if (kategorija.isNotEmpty)
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
@@ -258,62 +266,28 @@ body: Container(
               ),
             )
           : Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: 850,
-                ),
-                child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 20,
-                  ),
-                  itemCount: transakcije.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final t = transakcije[index];
-                    return izgradiKarticu(t);
-                  },
-                ),
-              ),
+              child: RefreshIndicator(
+  color: const Color.fromARGB(255, 10, 94, 13),
+  onRefresh: osvjeziTransakcije,
+  child: ListView.separated(
+    physics: const AlwaysScrollableScrollPhysics(),
+    padding: const EdgeInsets.symmetric(
+      horizontal: 16,
+      vertical: 20,
+    ),
+    itemCount: transakcije.length,
+    separatorBuilder: (context, index) =>
+        const SizedBox(height: 12),
+    itemBuilder: (context, index) {
+      final t = transakcije[index];
+      return izgradiKarticu(t);
+    },
+  ),
+),
             ),
 ),
 
-                bottomNavigationBar: BottomNavigationBar(
-  type: BottomNavigationBarType.fixed,
-  currentIndex: 0,
-  selectedItemColor: Colors.lightGreen,
-  unselectedItemColor: Colors.grey,
 
-  onTap: (index) {
-    if (index == 2) {
-      Navigator.pop(context);
-    }
-  },
-
-  items: const [
-    BottomNavigationBarItem(
-      icon: Icon(Icons.receipt_long),
-      label: 'Transakcije',
-    ),
-    BottomNavigationBarItem(
-      icon: Icon(Icons.favorite),
-      label: 'Omiljeno',
-    ),
-    BottomNavigationBarItem(
-      icon: Icon(Icons.home),
-      label: 'Početna',
-    ),
-    BottomNavigationBarItem(
-      icon: Icon(Icons.person),
-      label: 'Profil',
-    ),
-     BottomNavigationBarItem(
-      icon: Icon(Icons.person),
-      label: 'Profil',
-    ),
-  ],
-),
 );
     
     
