@@ -17,13 +17,93 @@ class _HomeScreenState extends State<HomeScreen> {
   final supabase = Supabase.instance.client;
 
 List<Map<String, dynamic>> transakcije = [];
+Map<String, dynamic>? najnaprednijiCilj;
+bool ucitavanjeCilja = true;
+
+
+String korisnickoIme = 'Korisnik';
+bool ucitavanjeProfila = true;
 
 @override
 void initState() {
   super.initState();
-  ucitajTransakcije();
-}
 
+  ucitajTransakcije();
+  ucitajProfil();
+  ucitajCiljeveStednje();
+}
+Future<void> ucitajProfil() async {
+  final user = supabase.auth.currentUser;
+
+  if (user == null) return;
+
+  try {
+    final profil = await supabase
+        .from('profiles')
+        .select('username')
+        .eq('id', user.id)
+        .maybeSingle();
+
+    if (!mounted) return;
+
+    setState(() {
+      korisnickoIme = profil?['username'] ??
+          user.email?.split('@').first ??
+          'Korisnik';
+
+      ucitavanjeProfila = false;
+    });
+  } catch (e) {
+    debugPrint('Greška pri učitavanju profila: $e');
+
+    if (!mounted) return;
+
+    setState(() {
+      korisnickoIme = user.email?.split('@').first ?? 'Korisnik';
+      ucitavanjeProfila = false;
+    });
+  }
+}
+Future<void> ucitajCiljeveStednje() async {
+  final user = supabase.auth.currentUser;
+
+  if (user == null) return;
+
+  try {
+    final podaci = await supabase
+        .from('ciljevi_stednje')
+        .select()
+        .eq('user_id', user.id);
+
+    if (!mounted) return;
+
+    Map<String, dynamic>? najbolji;
+
+    for (final cilj in podaci) {
+      final sakupljeno =
+          (cilj['sakupljeno'] as num).toDouble();
+
+      if (najbolji == null ||
+          sakupljeno >
+              (najbolji['sakupljeno'] as num).toDouble()) {
+        najbolji = Map<String, dynamic>.from(cilj);
+      }
+    }
+
+    setState(() {
+      najnaprednijiCilj = najbolji;
+      ucitavanjeCilja = false;
+    });
+  } catch (e) {
+    debugPrint('Greška pri učitavanju ciljeva štednje: $e');
+
+    if (!mounted) return;
+
+    setState(() {
+      ucitavanjeCilja = false;
+    });
+  }
+}
 final TextEditingController iznosController =
     TextEditingController();
     final TextEditingController komentarController =
@@ -810,108 +890,473 @@ Future<void> podigniNovac() async {
   );
 }
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        appBar: AppBar(
-          centerTitle: true,
-          title: const Text(
-          'MY FINANCE ANALITICS',
-           style: TextStyle(
-            color: Color.fromARGB(255, 10, 94, 13),
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-    ),
-  ),
-  backgroundColor: Colors.lightGreen,
-),
-        body: Center(
-           child: Container(
 
-    
-            width: 500,
-            height: 600,
+@override
+Widget build(BuildContext context) {
+  const zelena = Color.fromARGB(255, 10, 94, 13);
+  const pozadina = Color(0xFFF5F7F2);
 
-            decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(20),
-              ),
-              
-              
+  return Scaffold(
+    backgroundColor: pozadina,
+    body: LayoutBuilder(
+      builder: (context, constraints) {
+        final desktop = constraints.maxWidth >= 850;
 
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Text(
-                'Trenutni balans: ',
-                style: TextStyle(
-                  fontSize: 30,
-                  fontWeight: FontWeight.bold,
-                   color:const Color.fromARGB(255, 10, 94, 13),
-                ),
-              ),
-
-              const SizedBox(height: 20),
-                 Text(
-                '${balans.toStringAsFixed(2)} KM',
-                style: TextStyle(
-                  fontSize: 30,
-                  fontWeight: FontWeight.bold,
-                  color:const Color.fromARGB(255, 10, 94, 13),
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  ElevatedButton(
-                    onPressed: uplatiNovac, 
-                    child: const Text('Uplati novac'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor:const Color.fromARGB(255, 10, 94, 13),
-                      foregroundColor:Colors.white,
-                      minimumSize: const Size(170,80),
-                      side: const BorderSide(
-                        color:Colors.white,
-                        width:3,
+        return SingleChildScrollView(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1250),
+              child: Padding(
+                padding: EdgeInsets.all(desktop ? 32 : 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // POZDRAV I KORISNIČKO IME
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Dobro došao nazad,',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  color: Colors.black54,
+                                ),
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                korisnickoIme,
+                                style: TextStyle(
+                                  fontSize: desktop ? 28 : 23,
+                                  fontWeight: FontWeight.bold,
+                                  color: const Color(0xFF202820),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      shape:RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    ),
-                  ),
-                  
-
-                  const SizedBox(width: 15),
-
-                  ElevatedButton(
-                    onPressed: podigniNovac,
-                    child: const Text('Podigni novac'),
-                      style: ElevatedButton.styleFrom(
-                      backgroundColor:Colors.white,
-                      foregroundColor:const Color.fromARGB(255, 10, 94, 13),
-                      minimumSize: const Size(170,80),
-                      side: const BorderSide(
-                        color:const Color.fromARGB(255, 10, 94, 13),
-                        width:3,
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE7F4E8),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: const Icon(
+                            Icons.person_outline_rounded,
+                            color: zelena,
+                            size: 27,
+                          ),
                         ),
-                      shape:RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),  
+                      ],
+                    ),
+
+                    const SizedBox(height: 28),
+
+                    // KARTICA BALANSA
+                    Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.all(desktop ? 30 : 23),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [
+                            Color.fromARGB(255, 10, 94, 13),
+                            Color(0xFF237B28),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [
+                          BoxShadow(
+                            color: zelena.withValues(alpha: 0.16),
+                            blurRadius: 22,
+                            offset: const Offset(0, 9),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Row(
+                            children: [
+                              Icon(
+                                Icons.account_balance_wallet_outlined,
+                                color: Colors.white70,
+                                size: 22,
+                              ),
+                              SizedBox(width: 10),
+                              Text(
+                                'TRENUTNI BALANS',
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 13,
+                                  letterSpacing: 1.2,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 18),
+                          Text(
+                            '${balans.toStringAsFixed(2)} KM',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: desktop ? 38 : 31,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Tvoje trenutno finansijsko stanje',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
+
+                    const SizedBox(height: 28),
+
+                    // UPLATA I ISPLATA
+                    Text(
+                      'Brze aktivnosti',
+                      style: TextStyle(
+                        fontSize: desktop ? 20 : 18,
+                        fontWeight: FontWeight.bold,
+                        color: const Color(0xFF202820),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    if (desktop)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _aktivnostKartica(
+                              naslov: 'Nova uplata',
+                              opis: 'Dodaj novac na svoj račun',
+                              ikona: Icons.add_circle_outline_rounded,
+                              boja: zelena,
+                              pozadinaKartice:
+                                  const Color(0xFFE7F4E8),
+                              onTap: uplatiNovac,
+                            ),
+                          ),
+                          const SizedBox(width: 18),
+                          Expanded(
+                            child: _aktivnostKartica(
+                              naslov: 'Nova isplata',
+                              opis: 'Evidentiraj potrošnju',
+                              ikona: Icons.remove_circle_outline_rounded,
+                              boja: Colors.redAccent,
+                              pozadinaKartice:
+                                  const Color(0xFFFFEEEE),
+                              onTap: podigniNovac,
+                            ),
+                          ),
+                        ],
+                      )
+                    else
+                      Column(
+                        children: [
+                          _aktivnostKartica(
+                            naslov: 'Nova uplata',
+                            opis: 'Dodaj novac na svoj račun',
+                            ikona: Icons.add_circle_outline_rounded,
+                            boja: zelena,
+                            pozadinaKartice:
+                                const Color(0xFFE7F4E8),
+                            onTap: uplatiNovac,
+                          ),
+                          const SizedBox(height: 12),
+                          _aktivnostKartica(
+                            naslov: 'Nova isplata',
+                            opis: 'Evidentiraj potrošnju',
+                            ikona: Icons.remove_circle_outline_rounded,
+                            boja: Colors.redAccent,
+                            pozadinaKartice:
+                                const Color(0xFFFFEEEE),
+                            onTap: podigniNovac,
+                          ),
+                        ],
+                      ),
+
+                    const SizedBox(height: 30),
+
+                    // DONJI DIO
+                    if (desktop)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: _karticaSekcije(
+                              naslov: 'Moj cilj štednje',
+                              ikona: Icons.savings_outlined,
+                              child: Column(
+                                children: [
+                                  Container(
+                                    width: 65,
+                                    height: 65,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFE7F4E8),
+                                      borderRadius:
+                                          BorderRadius.circular(20),
+                                    ),
+                                    child: const Icon(
+                                      Icons.savings_rounded,
+                                      color: zelena,
+                                      size: 34,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 15),
+                                  const Text(
+                                    'Ciljevi štednje',
+                                    style: TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 7),
+                                  const Text(
+                                    'Ovdje će se prikazivati tvoj '
+                                    'najnapredniji cilj štednje.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: Colors.black54,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 20),
+                          Expanded(
+                            child: _karticaSekcije(
+                              naslov: 'Posljednje transakcije',
+                              ikona: Icons.receipt_long_outlined,
+                              child: _listaTransakcija(zelena),
+                            ),
+                          ),
+                        ],
+                      )
+                    else
+                      Column(
+                        children: [
+                          _karticaSekcije(
+                            naslov: 'Moj cilj štednje',
+                            ikona: Icons.savings_outlined,
+                            child: const Text(
+                              'Ovdje će se prikazivati tvoj '
+                              'najnapredniji cilj štednje.',
+                              style: TextStyle(color: Colors.black54),
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          _karticaSekcije(
+                            naslov: 'Posljednje transakcije',
+                            ikona: Icons.receipt_long_outlined,
+                            child: _listaTransakcija(zelena),
+                          ),
+                        ],
+                      ),
                   ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
+// KARTICA ZA UPLATU I ISPLATU
+Widget _aktivnostKartica({
+  required String naslov,
+  required String opis,
+  required IconData ikona,
+  required Color boja,
+  required Color pozadinaKartice,
+  required VoidCallback onTap,
+}) {
+  return InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(20),
+    child: Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE9EFE7)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: pozadinaKartice,
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: Icon(ikona, color: boja, size: 25),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  naslov,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  opis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Colors.black54,
+                  ),
                 ),
               ],
             ),
           ),
-        ),
+          Icon(Icons.arrow_forward_ios_rounded,
+              size: 16, color: boja),
+        ],
+      ),
+    ),
+  );
+}
 
+// ZAJEDNIČKA KARTICA SEKCIJE
+Widget _karticaSekcije({
+  required String naslov,
+  required IconData ikona,
+  required Widget child,
+}) {
+  return Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(22),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: const Color(0xFFE9EFE7)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(ikona, color: const Color.fromARGB(255, 10, 94, 13)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                naslov,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF202820),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 22),
+        child,
+      ],
+    ),
+  );
+}
+
+// POSLJEDNJE TRI TRANSAKCIJE
+Widget _listaTransakcija(Color zelena) {
+  final posljednje = transakcije.take(3).toList();
+
+  if (posljednje.isEmpty) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 12),
+      child: Center(
+        child: Text(
+          'Još nema transakcija.',
+          style: TextStyle(color: Colors.black54),
+        ),
       ),
     );
   }
+
+  return Column(
+    children: posljednje.map((t) {
+      final tip = t['tip']?.toString() ?? '';
+      final uplata = tip == 'uplata';
+      final iznos = (t['iznos'] as num?)?.toDouble() ?? 0.0;
+      final kategorija =
+          t['kategorija']?.toString() ?? 'Ostalo';
+
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 15),
+        child: Row(
+          children: [
+            Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: uplata
+                    ? const Color(0xFFE7F4E8)
+                    : const Color(0xFFFFEEEE),
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Icon(
+                uplata
+                    ? Icons.arrow_downward_rounded
+                    : Icons.arrow_upward_rounded,
+                color: uplata ? zelena : Colors.redAccent,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    kategorija,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    uplata ? 'Uplata' : 'Isplata',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Colors.black54,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              '${uplata ? '+' : '-'}${iznos.toStringAsFixed(2)} KM',
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+                color: uplata ? zelena : Colors.redAccent,
+              ),
+            ),
+          ],
+        ),
+      );
+    }).toList(),
+  );
+}
 }

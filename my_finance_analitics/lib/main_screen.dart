@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 
 import 'screens/home_screen.dart';
 import 'screens/transactions_screen.dart';
+import 'screens/statistics_screen.dart';
+import 'screens/savings_screen.dart';
+import 'screens/profile_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -16,7 +19,7 @@ class _MainScreenState extends State<MainScreen> {
   int _transactionsRefreshKey = 0;
     
 
-late final List<Widget> _ekrani = [
+final List<Widget> _ekrani = [
   const TransactionsScreen(),
   const StatistikaScreen(),
   const HomeScreen(),
@@ -91,56 +94,3 @@ late final List<Widget> _ekrani = [
   }
 }
 
-// STATISTIKA
-class StatistikaScreen extends StatelessWidget {
-  const StatistikaScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Statistika'),
-        backgroundColor: Colors.lightGreen,
-      ),
-      body: const Center(
-        child: Text('Ovdje će biti statistika prihoda i rashoda.'),
-      ),
-    );
-  }
-}
-
-// ŠTEDNJA
-class StednjaScreen extends StatelessWidget {
-  const StednjaScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Štednja'),
-        backgroundColor: Colors.lightGreen,
-      ),
-      body: const Center(
-        child: Text('Ovdje će biti tvoji ciljevi štednje.'),
-      ),
-    );
-  }
-}
-
-// PROFIL
-class ProfilScreen extends StatelessWidget {
-  const ProfilScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Profil'),
-        backgroundColor: Colors.lightGreen,
-      ),
-      body: const Center(
-        child: Text('Ovdje će biti postavke korisničkog računa.'),
-      ),
-    );
-  }
-}

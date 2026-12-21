@@ -10,66 +10,95 @@ class AuthScreen extends StatefulWidget {
 }
 
 class _AuthScreenState extends State<AuthScreen> {
-  final emailController = TextEditingController();
-  final passwordController = TextEditingController();
+final usernameController = TextEditingController();
+final emailController = TextEditingController();
+final passwordController = TextEditingController();
 
   bool registracija = false;
   bool ucitavanje = false;
 
   final supabase = Supabase.instance.client;
 
-  Future<void> prijava() async {
-    setState(() => ucitavanje = true);
+ 
+Future<void> prijava() async {
+  if (registracija) {
+    final username = usernameController.text.trim();
 
-    try {
-      if (registracija) {
-        final odgovor = await supabase.auth.signUp(
-          email: emailController.text.trim(),
-          password: passwordController.text.trim(),
-        );
-
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                odgovor.session == null
-                    ? 'Provjeri email i potvrdi registraciju.'
-                    : 'Uspješna registracija!',
-              ),
-            ),
-          );
-        }
-      } else {
-        await supabase.auth.signInWithPassword(
-          email: emailController.text.trim(),
-          password: passwordController.text.trim(),
-        );
-      }
-    } on AuthException catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.message)),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Greška: $e')),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => ucitavanje = false);
-      }
+    if (username.length < 3) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Korisničko ime mora imati najmanje 3 znaka.'),
+        ),
+      );
+      return;
     }
   }
 
-  @override
-  void dispose() {
-    emailController.dispose();
-    passwordController.dispose();
-    super.dispose();
+  if (emailController.text.trim().isEmpty ||
+      passwordController.text.trim().isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Popuni sva obavezna polja.'),
+      ),
+    );
+    return;
   }
+
+  setState(() => ucitavanje = true);
+
+  try {
+    if (registracija) {
+      final odgovor = await supabase.auth.signUp(
+        email: emailController.text.trim(),
+        password: passwordController.text.trim(),
+        data: {
+          'username': usernameController.text.trim(),
+        },
+      );
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              odgovor.session == null
+                  ? 'Registracija uspješna! Provjeri email i potvrdi račun.'
+                  : 'Uspješna registracija!',
+            ),
+          ),
+        );
+      }
+    } else {
+      await supabase.auth.signInWithPassword(
+        email: emailController.text.trim(),
+        password: passwordController.text.trim(),
+      );
+    }
+  } on AuthException catch (e) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
+      );
+    }
+  } catch (e) {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Greška: $e')),
+      );
+    }
+  } finally {
+    if (mounted) {
+      setState(() => ucitavanje = false);
+    }
+  }
+}
+
+@override
+  void dispose() {
+  usernameController.dispose();
+  emailController.dispose();
+  passwordController.dispose();
+  super.dispose();
+} 
 
 
 @override
@@ -192,6 +221,43 @@ Widget build(BuildContext context) {
                               ),
 
                               const SizedBox(height: 28),
+
+if (registracija) ...[
+  TextField(
+    controller: usernameController,
+    textCapitalization: TextCapitalization.none,
+    decoration: InputDecoration(
+      labelText: 'Korisničko ime',
+      labelStyle: const TextStyle(
+        color: Color.fromARGB(255, 10, 94, 13),
+      ),
+      prefixIcon: const Icon(
+        Icons.person_outline,
+        color: Color.fromARGB(255, 10, 94, 13),
+      ),
+      filled: true,
+      fillColor: const Color(0xFFF7FAF6),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(
+          color: Colors.grey.shade300,
+        ),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(
+          color: Color.fromARGB(255, 10, 94, 13),
+          width: 2,
+        ),
+      ),
+    ),
+  ),
+  const SizedBox(height: 18),
+],
+
 
                               // EMAIL
                               TextField(

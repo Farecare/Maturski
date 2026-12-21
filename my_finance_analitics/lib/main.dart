@@ -5,6 +5,9 @@ import 'main_screen.dart';
 
 import 'screens/auth_screen.dart';
 import 'screens/transactions_screen.dart';
+import 'screens/statistics_screen.dart';
+import 'screens/savings_screen.dart';
+import 'screens/profile_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
