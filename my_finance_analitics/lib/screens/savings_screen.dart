@@ -1075,7 +1075,7 @@ try {
           ),
         ),
         centerTitle: true,
-        backgroundColor: Colors.lightGreen,
+        backgroundColor:pozadina,
       ),
 
       body: Container(

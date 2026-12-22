@@ -17,15 +17,10 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _trenutniIndex = 2;
   int _transactionsRefreshKey = 0;
+  final GlobalKey<HomeScreenState> _homeKey =
+    GlobalKey<HomeScreenState>();
     
 
-final List<Widget> _ekrani = [
-  const TransactionsScreen(),
-  const StatistikaScreen(),
-  const HomeScreen(),
-  const StednjaScreen(),
-  const ProfilScreen(),
-];
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +32,7 @@ final List<Widget> _ekrani = [
       key: ValueKey(_transactionsRefreshKey),
     ),
     const StatistikaScreen(),
-    const HomeScreen(),
+    HomeScreen(key: _homeKey),
     const StednjaScreen(),
     const ProfilScreen(),
   ],
@@ -45,7 +40,7 @@ final List<Widget> _ekrani = [
 
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _trenutniIndex,
-     onTap: (index) {
+   onTap: (index) {
   setState(() {
     _trenutniIndex = index;
 
@@ -53,6 +48,10 @@ final List<Widget> _ekrani = [
       _transactionsRefreshKey++;
     }
   });
+
+  if (index == 2) {
+    _homeKey.currentState?.ucitajCiljeveStednje();
+  }
 },
         type: BottomNavigationBarType.fixed,
         backgroundColor: Colors.white,

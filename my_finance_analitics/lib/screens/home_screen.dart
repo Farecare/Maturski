@@ -9,10 +9,11 @@ class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+State<HomeScreen> createState() => HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class HomeScreenState extends State<HomeScreen> {
+  static const Color zelena = Color.fromARGB(255, 10, 94, 13);
   double balans = 0;
   final supabase = Supabase.instance.client;
 
@@ -1098,42 +1099,7 @@ Widget build(BuildContext context) {
                             child: _karticaSekcije(
                               naslov: 'Moj cilj štednje',
                               ikona: Icons.savings_outlined,
-                              child: Column(
-                                children: [
-                                  Container(
-                                    width: 65,
-                                    height: 65,
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFE7F4E8),
-                                      borderRadius:
-                                          BorderRadius.circular(20),
-                                    ),
-                                    child: const Icon(
-                                      Icons.savings_rounded,
-                                      color: zelena,
-                                      size: 34,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 15),
-                                  const Text(
-                                    'Ciljevi štednje',
-                                    style: TextStyle(
-                                      fontSize: 17,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 7),
-                                  const Text(
-                                    'Ovdje će se prikazivati tvoj '
-                                    'najnapredniji cilj štednje.',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: Colors.black54,
-                                      height: 1.5,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                             child: _prikaziCiljStednje(),
                             ),
                           ),
                           const SizedBox(width: 20),
@@ -1152,11 +1118,7 @@ Widget build(BuildContext context) {
                           _karticaSekcije(
                             naslov: 'Moj cilj štednje',
                             ikona: Icons.savings_outlined,
-                            child: const Text(
-                              'Ovdje će se prikazivati tvoj '
-                              'najnapredniji cilj štednje.',
-                              style: TextStyle(color: Colors.black54),
-                            ),
+                           child: _prikaziCiljStednje(),
                           ),
                           const SizedBox(height: 18),
                           _karticaSekcije(
@@ -1277,7 +1239,149 @@ Widget _karticaSekcije({
     ),
   );
 }
+Widget _prikaziCiljStednje() {
+  if (ucitavanjeCilja) {
+    return const Center(
+      child: Padding(
+        padding: EdgeInsets.all(20),
+        child: CircularProgressIndicator(
+          color: zelena,
+        ),
+      ),
+    );
+  }
 
+  final cilj = najnaprednijiCilj;
+
+  if (cilj == null) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: 12),
+      child: Center(
+        child: Text(
+          'Još nemaš ciljeva štednje.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Colors.black54),
+        ),
+      ),
+    );
+  }
+
+  final naziv = cilj['naziv']?.toString() ?? 'Moj cilj';
+
+ final sakupljeno =
+    double.tryParse(cilj['sakupljeno']?.toString() ?? '0') ?? 0.0;
+
+final ukupno =
+    double.tryParse(cilj['cilj']?.toString() ?? '0') ?? 0.0;
+
+  final procenat =
+      ukupno > 0 ? (sakupljeno / ukupno).clamp(0.0, 1.0) : 0.0;
+
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: const Color(0xFFE7F4E8),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Icon(
+              Icons.savings_rounded,
+              color: zelena,
+              size: 29,
+            ),
+          ),
+          const SizedBox(width: 13),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  naziv,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Tvoj najnapredniji cilj',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.black54,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+
+      const SizedBox(height: 24),
+
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          const Text(
+            'Ušteđeno',
+            style: TextStyle(
+              color: Colors.black54,
+              fontSize: 13,
+            ),
+          ),
+          Text(
+            '${(procenat * 100).round()}%',
+            style: const TextStyle(
+              color: zelena,
+              fontWeight: FontWeight.bold,
+              fontSize: 19,
+            ),
+          ),
+        ],
+      ),
+
+      const SizedBox(height: 10),
+
+      ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: LinearProgressIndicator(
+          value: procenat,
+          minHeight: 11,
+          backgroundColor: const Color(0xFFEDF1EA),
+          valueColor: const AlwaysStoppedAnimation<Color>(
+            zelena,
+          ),
+        ),
+      ),
+
+      const SizedBox(height: 12),
+
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            '${sakupljeno.toStringAsFixed(2)} KM',
+            style: const TextStyle(
+              color: zelena,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          Text(
+            'od ${ukupno.toStringAsFixed(2)} KM',
+            style: const TextStyle(
+              color: Colors.black54,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+} 
 // POSLJEDNJE TRI TRANSAKCIJE
 Widget _listaTransakcija(Color zelena) {
   final posljednje = transakcije.take(3).toList();

@@ -477,7 +477,7 @@ const SizedBox(width: 8),
           ),
         ),
         centerTitle: true,
-        backgroundColor: Colors.lightGreen,
+        backgroundColor: Color(0xFFF5F7F2),
       ),
 
      
